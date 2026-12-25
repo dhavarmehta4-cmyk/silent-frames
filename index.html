@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silent Frames — Dhawar Mehta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --surface: #131315;
+      --surface-2: #1b1b1f;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f1ed;
+      --muted: #9a968e;
+      --accent: #d6c3a5;
+      --danger: #e06c75;
+      --radius: 18px;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      max-width: 1120px;
+      margin: 14px auto 0;
+      padding: 12px 20px;
+      background: rgba(19, 19, 21, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: rgba(255,255,255,0.22); background: #232329; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-accent {
+      background: var(--text);
+      color: #0b0b0c;
+      border-color: var(--text);
+    }
+    .btn-accent:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(224, 108, 117, 0.35);
+      background: rgba(224, 108, 117, 0.08);
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(224, 108, 117, 0.18); }
+    .btn-sm { padding: 6px 12px; font-size: 0.68rem; }
+
+    /* Hero */
+    .hero {
+      max-width: 780px;
+      margin: 48px auto 28px;
+      padding: 0 20px;
+      text-align: center;
+    }
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.8rem, 7vw, 4.6rem);
+      font-weight: 500;
+      line-height: 1.05;
+      margin-bottom: 14px;
+    }
+    .hero h1 em { font-style: italic; color: var(--accent); font-weight: 400; }
+    .hero p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.65;
+      max-width: 560px;
+      margin: 0 auto 18px;
+    }
+    .status-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .status-pill strong { color: var(--text); font-weight: 500; }
+
+    /* Controls */
+    .controls {
+      max-width: 1120px;
+      margin: 0 auto 28px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .search-row {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      gap: 10px;
+    }
+    .search-input {
+      flex: 1;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: rgba(214, 195, 165, 0.5); }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .chip:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+    .chip.active { background: var(--text); color: #0b0b0c; border-color: var(--text); font-weight: 600; }
+
+    /* Gallery */
+    .gallery-wrap {
+      max-width: 1120px;
+      margin: 0 auto 72px;
+      padding: 0 20px;
+    }
+    .gallery.masonry {
+      columns: 3 280px;
+      column-gap: 18px;
+    }
+    .gallery.grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      position: relative;
+      break-inside: avoid;
+      margin-bottom: 18px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .gallery.grid .card { margin-bottom: 0; }
+    .card:hover { transform: translateY(-3px); border-color: rgba(214,195,165,0.35); }
+    .card-media {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      background: #18181b;
+    }
+    .gallery.grid .card-media { aspect-ratio: 4/5; }
+    .card-top {
+      position: absolute;
+      top: 12px; left: 12px; right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(11,11,12,0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .badge-pvt {
+      background: rgba(214, 195, 165, 0.2);
+      border-color: rgba(214, 195, 165, 0.5);
+      color: var(--accent);
+    }
+    .card-footer {
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-title { font-family: var(--serif); font-size: 1.2rem; font-weight: 500; }
+    .card-tag { font-size: 0.72rem; color: var(--muted); }
+    .like-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+    .like-btn:hover { border-color: rgba(224,108,117,0.5); }
+    .like-btn.liked {
+      border-color: rgba(224,108,117,0.55);
+      background: rgba(224,108,117,0.15);
+      color: #ff8e97;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 70px 20px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0,0,0,0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
+      position: relative;
+    }
+    .modal-sm { max-width: 440px; }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .modal-header h2 {
+      font-family: var(--serif);
+      font-size: 1.9rem;
+      font-weight: 500;
+    }
+    .modal-close {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #0b0b0c; border-color: var(--accent); }
+
+    /* Forms */
+    .form-grid { display: grid; gap: 14px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    /* Upload Progress */
+    .progress-wrap {
+      display: none;
+      margin-top: 4px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .progress-wrap.show { display: block; }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 8px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.15s ease;
+    }
+    .progress-sub {
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Stats & Tables */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .stat-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+    .stat-val { font-family: var(--serif); font-size: 1.85rem; color: var(--accent); }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .list-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .thumb {
+      width: 48px; height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #0b0b0c;
+      flex-shrink: 0;
+    }
+    .list-title { font-size: 0.9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-sub { font-size: 0.74rem; color: var(--muted); }
+    .list-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* Lightbox */
+    .lightbox-media {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      border-radius: 14px;
+      background: #050506;
+      margin-bottom: 16px;
+    }
+    .liked-by-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .liked-by-title { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; }
+    .name-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .name-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+    }
+
+    pre.sql-box {
+      background: #0b0b0c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      color: #d7d2c9;
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f1f24;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 640px) {
+      .topbar { margin: 10px 12px 0; padding: 10px 14px; }
+      .brand { font-size: 1.25rem; }
+      .btn { padding: 7px 12px; font-size: 0.66rem; }
+      .modal { padding: 20px; }
+      .form-row-2 { grid-template-columns: 1fr; }
+    }
+    .insta-footer {
+  text-align: center;
+  padding: 28px 20px 44px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.insta-footer a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.insta-footer a:hover {
+  text-decoration: underline;
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header class="topbar">
+    <div class="brand">DHAWAR.</div>
+    <div class="nav-actions">
+      <button class="btn" id="btnInsights">Insights</button>
+      <button class="btn" id="btnManage">Manage</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="eyebrow">@DHAWAR MEHTA • VISUAL ARCHIVE</div>
+    <h1>Silent <em>Frames</em></h1>
+    <p>Curated moments, cinematic reels, and quiet aesthetics. Cloud-ready public gallery with private owner controls &amp; visitor logs.</p>
+    <div class="status-pill" id="heroStatus">
+      <span><strong id="statTotal">0</strong> frames</span>
+      <span>•</span>
+      <span><strong id="statLikes">0</strong> likes</span>
+      <span>•</span>
+      <span id="modeLabel">Mode: <strong>Demo (Local)</strong></span>
+    </div>
+  </section>
+
+  <!-- Search & Filters -->
+  <section class="controls">
+    <div class="search-row">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search title or tag..." />
+      <button class="btn" id="btnLayout">Grid View</button>
+    </div>
+    <div class="filters" id="filterBar"></div>
+  </section>
+
+  <!-- Gallery -->
+  <main class="gallery-wrap">
+    <div class="gallery masonry" id="gallery"></div>
+  </main>
+
+  <footer class="insta-footer">
+  <a href="https://instagram.com/dhavar._.mehta" target="_blank" rel="noopener noreferrer">Instagram</a>
+</footer>
+
+
+  <!-- Visitor Name Prompt -->
+  <div class="modal-backdrop" id="visitorModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow" style="margin-bottom:4px;">Welcome to Silent Frames</div>
+          <h2>Your Name</h2>
+        </div>
+      </div>
+      <p style="color:var(--muted); font-size:0.86rem; margin-bottom:16px; line-height:1.5;">
+        Enter your name to view the gallery and like your favorite frames.
+      </p>
+      <form id="visitorForm" class="form-grid">
+        <div class="field">
+          <label for="visitorNameInput">Name</label>
+          <input type="text" id="visitorNameInput" placeholder="e.g. Rahul" maxlength="40" required />
+        </div>
+        <button type="submit" class="btn btn-accent" style="width:100%; padding:12px;">Enter Gallery</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow" style="margin-bottom:4px;">Owner Access</div>
+          <h2>Enter Admin PIN</h2>
+        </div>
+        <button class="modal-close" onclick="closeModal('pinModal')">×</button>
+      </div>
+      <form id="pinForm" class="form-grid">
+        <div class="field">
+          <label for="pinInput">PIN</label>
+          <input type="password" id="pinInput" placeholder="••••••••••••••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-accent" style="width:100%; padding:12px;">Unlock Owner Mode</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="modal-backdrop" id="lightboxModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow" id="lbMeta" style="margin-bottom:4px;">PHOTO • TAG</div>
+          <h2 id="lbTitle">Frame Title</h2>
+        </div>
+        <button class="modal-close" onclick="closeModal('lightboxModal')">×</button>
+      </div>
+      <div id="lbMediaContainer"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="like-btn" id="lbLikeBtn">♥ <span id="lbLikeCount">0</span> Like</button>
+          <button class="btn btn-sm" id="lbCopyBtn">Copy Link</button>
+        </div>
+        <button class="btn btn-danger btn-sm" id="lbDeleteBtn" style="display:none;">Delete Frame</button>
+      </div>
+      <div class="liked-by-box" id="lbLikedByBox">
+        <div class="liked-by-title">Liked by (Owner Only)</div>
+        <div class="name-chips" id="lbLikedByList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Insights Modal (Admin Only) -->
+  <div class="modal-backdrop" id="insightsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow" style="margin-bottom:4px;">Owner Console</div>
+          <h2>Archive Insights</h2>
+        </div>
+        <button class="modal-close" onclick="closeModal('insightsModal')">×</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-itab="overview">Overview</button>
+        <button class="tab-btn" data-itab="visitors">Visitors Log</button>
+        <button class="tab-btn" data-itab="likes">Likes Log</button>
+        <button class="btn btn-sm" id="btnLockFromInsights" style="margin-left:auto;">Lock Admin</button>
+      </div>
+      <div id="insightsContent"></div>
+    </div>
+  </div>
+
+  <!-- Manage Modal (Admin Only) -->
+  <div class="modal-backdrop" id="manageModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow" style="margin-bottom:4px;">Owner Console</div>
+          <h2>Manage Archive</h2>
+        </div>
+        <button class="modal-close" onclick="closeModal('manageModal')">×</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-mtab="upload">+ Upload</button>
+        <button class="tab-btn" data-mtab="library">Library</button>
+        <button class="tab-btn" data-mtab="setup">Supabase Setup</button>
+        <button class="btn btn-sm" id="btnLockFromManage" style="margin-left:auto;">Lock Admin</button>
+      </div>
+      <div id="manageContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION — Paste your Supabase Project URL & Anon Key here
+    // Leave empty to test in Demo Mode (localStorage fallback).
+    // =========================================================================
+    const CONFIG = {
+      SUPABASE_URL: '',
+      SUPABASE_ANON_KEY: '',
+      ADMIN_PIN: '@dhawar0911197400?', // <-- Change this before publishing
+      BUCKET_NAME: 'media'
+    };
+
+    const HAS_CLOUD = Boolean(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY && window.supabase);
+    const sb = HAS_CLOUD ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY) : null;
+
+    const DEMO_MEDIA = [
+      {
+        id: 'demo-1',
+        title: 'Amber Horizon',
+        tag: '35mm Film',
+        type: 'photo',
+        url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=85',
+        is_private: false,
+        created_at: new Date().toISOString()
+      },
+      {
+        id: 'demo-2',
+        title: 'Quiet Dusk',
+        tag: 'Minimalism',
+        type: 'photo',
+        url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=85',
+        is_private: false,
+        created_at: new Date().toISOString()
+      },
+      {
+        id: 'demo-3',
+        title: 'Amber Vessel',
+        tag: 'Still Life',
+        type: 'photo',
+        url: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1200&q=85',
+        is_private: false,
+        created_at: new Date().toISOString()
+      },
+      {
+        id: 'demo-4',
+        title: 'Night Drive Reel',
+        tag: 'Cinema Reel',
+        type: 'video',
+        url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+        is_private: false,
+        created_at: new Date().toISOString()
+      }
+    ];
+
+    const SUPABASE_SQL = `-- 1. Media items table (Public & Private frames)
+create table if not exists media_items (
+  id uuid default gen_random_uuid() primary key,
+  title text not null,
+  tag text default 'Minimalism',
+  type text check (type in ('photo','video')) not null,
+  url text not null,
+  storage_path text,
+  is_private boolean default false,
+  created_at timestamptz default now()
+);
+
+-- 2. Visitors log table (Name, Device, Date & Time)
+create table if not exists visitors (
+  id uuid default gen_random_uuid() primary key,
+  name text not null,
+  device text,
+  visit_date text not null,
+  visit_time text not null,
+  created_at timestamptz default now()
+);
+
+-- 3. Named Likes table (with Device, Date & Time)
+create table if not exists item_likes (
+  id uuid default gen_random_uuid() primary key,
+  item_id text not null,
+  visitor_name text not null,
+  device text,
+  like_date text not null,
+  like_time text not null,
+  created_at timestamptz default now()
+);
+
+-- If upgrading existing tables:
+alter table visitors add column if not exists device text;
+alter table item_likes add column if not exists device text;
+
+-- 4. Enable RLS with public demo policies
+alter table media_items enable row level security;
+alter table visitors enable row level security;
+alter table item_likes enable row level security;
+
+create policy "public_read_media" on media_items for select using (true);
+create policy "public_write_media" on media_items for insert with check (true);
+create policy "public_update_media" on media_items for update using (true);
+create policy "public_delete_media" on media_items for delete using (true);
+
+create policy "public_all_visitors" on visitors for all using (true) with check (true);
+create policy "public_all_likes" on item_likes for all using (true) with check (true);`;
+
+    // State
+    let state = {
+      items: [],
+      visitors: [],
+      likes: [],
+      isAdmin: sessionStorage.getItem('sf_admin') === '1',
+      visitorName: localStorage.getItem('sf_visitor_name') || '',
+      filter: 'ALL',
+      search: '',
+      layout: 'masonry',
+      pendingAdminTarget: null,
+      activeLightboxId: null,
+      insightsTab: 'overview',
+      manageTab: 'upload'
+    };
+
+    // Helpers
+    const $ = id => document.getElementById(id);
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2600);
+    }
+    function openModal(id) { $(id).classList.add('open'); }
+    function closeModal(id) { $(id).classList.remove('open'); }
+    function nowDateTime() {
+      const d = new Date();
+      return {
+        date: d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+        time: d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      };
+    }
+    function getDeviceInfo() {
+      const ua = navigator.userAgent;
+      let os = 'Unknown OS';
+      if (/android/i.test(ua)) os = 'Android';
+      else if (/iPad|iPhone|iPod/.test(ua)) os = 'iOS';
+      else if (/Win/i.test(ua)) os = 'Windows';
+      else if (/Mac/i.test(ua)) os = 'Mac';
+      else if (/Linux/i.test(ua)) os = 'Linux';
+
+      let browser = 'Browser';
+      if (/Edg/i.test(ua)) browser = 'Edge';
+      else if (/Chrome/i.test(ua) && !/Edg/i.test(ua)) browser = 'Chrome';
+      else if (/Safari/i.test(ua) && !/Chrome/i.test(ua)) browser = 'Safari';
+      else if (/Firefox/i.test(ua)) browser = 'Firefox';
+
+      const kind = /Mobi|Android|iPhone/i.test(ua) ? 'Mobile' : 'Desktop/Laptop';
+      return `${kind} • ${os} (${browser})`;
+    }
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      toast(msg);
+    }
+
+    // Local Storage helpers (Demo Mode)
+    function loadDemo() {
+      const storedItems = JSON.parse(localStorage.getItem('sf_media') || 'null');
+      state.items = storedItems && storedItems.length ? storedItems : DEMO_MEDIA;
+      state.visitors = JSON.parse(localStorage.getItem('sf_visitors') || '[]');
+      state.likes = JSON.parse(localStorage.getItem('sf_likes') || '[]');
+    }
+    function saveDemo() {
+      localStorage.setItem('sf_media', JSON.stringify(state.items));
+      localStorage.setItem('sf_visitors', JSON.stringify(state.visitors));
+      localStorage.setItem('sf_likes', JSON.stringify(state.likes));
+    }
+
+    // Upload Progress Helpers
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 MB';
+      const gb = bytes / (1024 ** 3);
+      if (gb >= 1) return gb.toFixed(2) + ' GB';
+      return (bytes / (1024 ** 2)).toFixed(1) + ' MB';
+    }
+
+    function uploadFileWithProgress(file, storagePath, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const encodedPath = storagePath.split('/').map(encodeURIComponent).join('/');
+        const endpoint = `${CONFIG.SUPABASE_URL}/storage/v1/object/${encodeURIComponent(CONFIG.BUCKET_NAME)}/${encodedPath}`;
+        const startedAt = Date.now();
+
+        xhr.open('POST', endpoint, true);
+        xhr.setRequestHeader('Authorization', `Bearer ${CONFIG.SUPABASE_ANON_KEY}`);
+        xhr.setRequestHeader('apikey', CONFIG.SUPABASE_ANON_KEY);
+        xhr.setRequestHeader('x-upsert', 'false');
+        if (file.type) xhr.setRequestHeader('Content-Type', file.type);
+
+        xhr.upload.onprogress = (ev) => {
+          if (!ev.lengthComputable) return;
+          const pct = Math.min(100, Math.round((ev.loaded / ev.total) * 100));
+          const elapsedSec = Math.max(0.5, (Date.now() - startedAt) / 1000);
+          const speed = ev.loaded / elapsedSec;
+          const remainingBytes = Math.max(0, ev.total - ev.loaded);
+          onProgress({
+            pct,
+            loadedText: formatBytes(ev.loaded),
+            totalText: formatBytes(ev.total),
+            remainingText: formatBytes(remainingBytes),
+            speedText: formatBytes(speed) + '/s'
+          });
+        };
+
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) resolve();
+          else reject(new Error(`HTTP ${xhr.status}: ${xhr.responseText || 'Upload failed'}`));
+        };
+        xhr.onerror = () => reject(new Error('Network error during upload'));
+        xhr.send(file);
+      });
+    }
+
+    // Cloud Data Loader
+    async function loadAllData() {
+      $('modeLabel').innerHTML = HAS_CLOUD
+        ? 'Mode: <strong>Cloud (Supabase)</strong>'
+        : 'Mode: <strong>Demo (Local)</strong>';
+
+      if (!HAS_CLOUD) {
+        loadDemo();
+        renderAll();
+        return;
+      }
+      try {
+        const [mRes, vRes, lRes] = await Promise.all([
+          sb.from('media_items').select('*').order('created_at', { ascending: false }),
+          sb.from('visitors').select('*').order('created_at', { ascending: false }),
+          sb.from('item_likes').select('*').order('created_at', { ascending: false })
+        ]);
+        state.items = mRes.data || [];
+        state.visitors = vRes.data || [];
+        state.likes = lRes.data || [];
+      } catch (e) {
+        toast('Cloud load failed, using demo data.');
+        loadDemo();
+      }
+      renderAll();
+    }
+
+    // Visitor logging
+    async function recordVisitor(name) {
+      const dt = nowDateTime();
+      const device = getDeviceInfo();
+      const entry = {
+        id: 'v-' + Date.now(),
+        name: name.trim(),
+        device,
+        visit_date: dt.date,
+        visit_time: dt.time,
+        created_at: new Date().toISOString()
+      };
+      if (HAS_CLOUD) {
+        const { data } = await sb.from('visitors').insert([{
+          name: entry.name,
+          device: entry.device,
+          visit_date: entry.visit_date,
+          visit_time: entry.visit_time
+        }]).select();
+        if (data && data[0]) state.visitors.unshift(data[0]);
+      } else {
+        state.visitors.unshift(entry);
+        saveDemo();
+      }
+    }
+
+    // Like toggle
+    function getItemLikes(itemId) {
+      return state.likes.filter(l => String(l.item_id) === String(itemId));
+    }
+    async function toggleLike(itemId, e) {
+      if (e) e.stopPropagation();
+      if (!state.visitorName) {
+        openModal('visitorModal');
+        return;
+      }
+      const existing = state.likes.find(
+        l => String(l.item_id) === String(itemId) && l.visitor_name.toLowerCase() === state.visitorName.toLowerCase()
+      );
+      if (existing) {
+        if (HAS_CLOUD && !String(existing.id).startsWith('l-')) {
+          await sb.from('item_likes').delete().eq('id', existing.id);
+        }
+        state.likes = state.likes.filter(l => l.id !== existing.id);
+        if (!HAS_CLOUD) saveDemo();
+        toast('Like removed');
+      } else {
+        const dt = nowDateTime();
+        const entry = {
+          id: 'l-' + Date.now(),
+          item_id: String(itemId),
+          visitor_name: state.visitorName,
+          device: getDeviceInfo(),
+          like_date: dt.date,
+          like_time: dt.time,
+          created_at: new Date().toISOString()
+        };
+        if (HAS_CLOUD) {
+          const { data } = await sb.from('item_likes').insert([{
+            item_id: entry.item_id,
+            visitor_name: entry.visitor_name,
+            device: entry.device,
+            like_date: entry.like_date,
+            like_time: entry.like_time
+          }]).select();
+          if (data && data[0]) state.likes.unshift(data[0]);
+        } else {
+          state.likes.unshift(entry);
+          saveDemo();
+        }
+        toast('Liked');
+      }
+      renderAll();
+      if (state.activeLightboxId === itemId && $('lightboxModal').classList.contains('open')) {
+        openLightbox(itemId);
+      }
+    }
+
+    // Render Gallery & Filters
+    function getVisibleItems() {
+      return state.items.filter(it => {
+        if (it.is_private && !state.isAdmin) return false;
+        if (state.filter === 'PHOTOS' && it.type !== 'photo') return false;
+        if (state.filter === 'VIDEOS' && it.type !== 'video') return false;
+        if (state.filter === 'PRIVATE' && !it.is_private) return false;
+        if (!['ALL','PHOTOS','VIDEOS','PRIVATE'].includes(state.filter) && it.tag !== state.filter) return false;
+        if (state.search) {
+          const q = state.search.toLowerCase();
+          if (!it.title.toLowerCase().includes(q) && !(it.tag || '').toLowerCase().includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderFilters() {
+      const visibleBase = state.items.filter(it => !it.is_private || state.isAdmin);
+      const tags = [...new Set(visibleBase.map(it => it.tag).filter(Boolean))];
+      const base = ['ALL', 'PHOTOS', 'VIDEOS'];
+      if (state.isAdmin) base.push('PRIVATE');
+      const all = [...base, ...tags];
+      $('filterBar').innerHTML = all.map(f =>
+        `<button class="chip ${state.filter === f ? 'active' : ''}" data-filter="${escapeHtml(f)}">${f === 'PRIVATE' ? 'PRIVATE (PVT)' : escapeHtml(f)}</button>`
+      ).join('');
+      $('filterBar').querySelectorAll('.chip').forEach(btn => {
+        btn.onclick = () => {
+          state.filter = btn.dataset.filter;
+          renderFilters();
+          renderGallery();
+        };
+      });
+    }
+
+    function renderGallery() {
+      const list = getVisibleItems();
+      const gal = $('gallery');
+      gal.className = 'gallery ' + state.layout;
+      $('statTotal').textContent = state.items.filter(it => !it.is_private || state.isAdmin).length;
+      $('statLikes').textContent = state.likes.length;
+
+      if (!list.length) {
+        gal.innerHTML = `<div class="empty">No frames found matching this filter.</div>`;
+        return;
+      }
+
+      gal.innerHTML = list.map(it => {
+        const likes = getItemLikes(it.id);
+        const likedByMe = state.visitorName && likes.some(l => l.visitor_name.toLowerCase() === state.visitorName.toLowerCase());
+        const mediaHtml = it.type === 'video'
+          ? `<video class="card-media" src="${escapeHtml(it.url)}" muted loop playsinline preload="metadata"></video>`
+          : `<img class="card-media" src="${escapeHtml(it.url)}" alt="${escapeHtml(it.title)}" loading="lazy" />`;
+        return `
+          <article class="card" data-id="${escapeHtml(it.id)}">
+            ${mediaHtml}
+            <div class="card-top">
+              <span class="badge">${it.type === 'video' ? 'VIDEO' : 'PHOTO'}</span>
+              ${it.is_private ? '<span class="badge badge-pvt">PVT</span>' : ''}
+            </div>
+            <div class="card-footer">
+              <div>
+                <div class="card-title">${escapeHtml(it.title)}</div>
+                <div class="card-tag">${escapeHtml(it.tag || 'Archive')}</div>
+              </div>
+              <button class="like-btn ${likedByMe ? 'liked' : ''}" data-like="${escapeHtml(it.id)}">
+                ♥ ${likes.length}
+              </button>
+            </div>
+          </article>`;
+      }).join('');
+
+      gal.querySelectorAll('.card').forEach(card => {
+        card.onclick = () => openLightbox(card.dataset.id);
+      });
+      gal.querySelectorAll('[data-like]').forEach(btn => {
+        btn.onclick = (e) => toggleLike(btn.dataset.like, e);
+      });
+    }
+
+    function renderAll() {
+      renderFilters();
+      renderGallery();
+    }
+
+    // Lightbox
+    function openLightbox(id) {
+      const it = state.items.find(x => String(x.id) === String(id));
+      if (!it) return;
+      state.activeLightboxId = it.id;
+      $('lbMeta').textContent = `${it.type.toUpperCase()} • ${it.tag || 'Archive'}${it.is_private ? ' • PRIVATE (PVT)' : ''}`;
+      $('lbTitle').textContent = it.title;
+      $('lbMediaContainer').innerHTML = it.type === 'video'
+        ? `<video class="lightbox-media" src="${escapeHtml(it.url)}" controls autoplay playsinline></video>`
+        : `<img class="lightbox-media" src="${escapeHtml(it.url)}" alt="${escapeHtml(it.title)}" />`;
+
+      const likes = getItemLikes(it.id);
+      const likedByMe = state.visitorName && likes.some(l => l.visitor_name.toLowerCase() === state.visitorName.toLowerCase());
+      const lbBtn = $('lbLikeBtn');
+      lbBtn.className = 'like-btn' + (likedByMe ? ' liked' : '');
+      lbBtn.innerHTML = `♥ <span id="lbLikeCount">${likes.length}</span> ${likedByMe ? 'Liked' : 'Like'}`;
+      lbBtn.onclick = () => toggleLike(it.id);
+
+      $('lbCopyBtn').onclick = () => copyText(it.url, 'Media link copied');
+
+      const delBtn = $('lbDeleteBtn');
+      delBtn.style.display = state.isAdmin ? 'inline-block' : 'none';
+      delBtn.onclick = async () => {
+        const ok = await deleteMedia(it.id);
+        if (ok) closeModal('lightboxModal');
+      };
+
+      const likedByBox = $('lbLikedByBox');
+      const listEl = $('lbLikedByList');
+      if (state.isAdmin) {
+        likedByBox.style.display = 'block';
+        if (likes.length) {
+          listEl.innerHTML = likes.map(l =>
+            `<span class="name-chip">♥ ${escapeHtml(l.visitor_name)} • ${escapeHtml(l.device || 'Device N/A')} (${escapeHtml(l.like_date)} ${escapeHtml(l.like_time)})</span>`
+          ).join('');
+        } else {
+          listEl.innerHTML = `<span style="color:var(--muted); font-size:0.78rem;">No likes yet.</span>`;
+        }
+      } else {
+        likedByBox.style.display = 'none';
+        listEl.innerHTML = '';
+      }
+
+      openModal('lightboxModal');
+    }
+
+    // Admin Gate
+    function requireAdmin(targetModal) {
+      if (state.isAdmin) {
+        openAdminModal(targetModal);
+      } else {
+        state.pendingAdminTarget = targetModal;
+        $('pinInput').value = '';
+        openModal('pinModal');
+      }
+    }
+    function openAdminModal(target) {
+      if (target === 'insights') {
+        renderInsights();
+        openModal('insightsModal');
+      } else {
+        renderManage();
+        openModal('manageModal');
+      }
+    }
+    function lockAdmin() {
+      state.isAdmin = false;
+      sessionStorage.removeItem('sf_admin');
+      if (state.filter === 'PRIVATE') state.filter = 'ALL';
+      closeModal('insightsModal');
+      closeModal('manageModal');
+      renderAll();
+      if (state.activeLightboxId && $('lightboxModal').classList.contains('open')) {
+        openLightbox(state.activeLightboxId);
+      }
+      toast('Admin locked');
+    }
+
+    // Admin Actions: Media (Double PIN Protected Delete)
+    async function deleteMedia(id) {
+      const it = state.items.find(x => String(x.id) === String(id));
+      if (!it) return false;
+
+      const enteredPin = prompt(`Enter Admin PIN to delete "${it.title}":`);
+      if (enteredPin === null) return false;
+      if (enteredPin !== CONFIG.ADMIN_PIN) {
+        toast('Wrong PIN — Delete cancelled');
+        return false;
+      }
+      if (!confirm(`Confirm permanent delete: "${it.title}"?`)) return false;
+
+      if (HAS_CLOUD) {
+        if (it.storage_path) {
+          await sb.storage.from(CONFIG.BUCKET_NAME).remove([it.storage_path]);
+        }
+        await sb.from('media_items').delete().eq('id', it.id);
+        await sb.from('item_likes').delete().eq('item_id', String(it.id));
+      }
+      state.items = state.items.filter(x => String(x.id) !== String(id));
+      state.likes = state.likes.filter(l => String(l.item_id) !== String(id));
+      if (!HAS_CLOUD) saveDemo();
+      renderAll();
+      if ($('manageModal').classList.contains('open')) renderManage();
+      toast('Frame deleted');
+      return true;
+    }
+
+    async function togglePrivate(id) {
+      const it = state.items.find(x => String(x.id) === String(id));
+      if (!it) return;
+      it.is_private = !it.is_private;
+      if (HAS_CLOUD) {
+        await sb.from('media_items').update({ is_private: it.is_private }).eq('id', it.id);
+      } else {
+        saveDemo();
+      }
+      renderAll();
+      renderManage();
+      toast(it.is_private ? 'Moved to Private (PVT)' : 'Made Public');
+    }
+
+    // Admin Actions: Visitors & Likes Delete
+    async function deleteVisitor(id) {
+      const pin = prompt('Enter Admin PIN to delete visitor log:');
+      if (pin !== CONFIG.ADMIN_PIN) { toast('Wrong PIN'); return; }
+      if (HAS_CLOUD) await sb.from('visitors').delete().eq('id', id);
+      state.visitors = state.visitors.filter(v => String(v.id) !== String(id));
+      if (!HAS_CLOUD) saveDemo();
+      renderInsights();
+      toast('Visitor removed');
+    }
+    async function clearAllVisitors() {
+      const pin = prompt('Enter Admin PIN to clear Visitors Log:');
+      if (pin !== CONFIG.ADMIN_PIN) { toast('Wrong PIN'); return; }
+      if (!confirm('Clear entire Visitors Log?')) return;
+      if (HAS_CLOUD) await sb.from('visitors').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      state.visitors = [];
+      if (!HAS_CLOUD) saveDemo();
+      renderInsights();
+      toast('Visitors Log cleared');
+    }
+    async function deleteLikeAdmin(id) {
+      const pin = prompt('Enter Admin PIN to delete like:');
+      if (pin !== CONFIG.ADMIN_PIN) { toast('Wrong PIN'); return; }
+      if (HAS_CLOUD) await sb.from('item_likes').delete().eq('id', id);
+      state.likes = state.likes.filter(l => String(l.id) !== String(id));
+      if (!HAS_CLOUD) saveDemo();
+      renderAll();
+      renderInsights();
+      toast('Like deleted');
+    }
+    async function clearAllLikes() {
+      const pin = prompt('Enter Admin PIN to clear all Likes:');
+      if (pin !== CONFIG.ADMIN_PIN) { toast('Wrong PIN'); return; }
+      if (!confirm('Clear all Likes?')) return;
+      if (HAS_CLOUD) await sb.from('item_likes').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      state.likes = [];
+      if (!HAS_CLOUD) saveDemo();
+      renderAll();
+      renderInsights();
+      toast('All likes cleared');
+    }
+
+    // Render Insights Modal
+    function renderInsights() {
+      document.querySelectorAll('[data-itab]').forEach(b => {
+        b.classList.toggle('active', b.dataset.itab === state.insightsTab);
+      });
+      const box = $('insightsContent');
+      if (state.insightsTab === 'overview') {
+        const pub = state.items.filter(x => !x.is_private).length;
+        const pvt = state.items.filter(x => x.is_private).length;
+        box.innerHTML = `
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Public Frames</div><div class="stat-val">${pub}</div></div>
+            <div class="stat-card"><div class="stat-label">Private (PVT)</div><div class="stat-val">${pvt}</div></div>
+            <div class="stat-card"><div class="stat-label">Visitors</div><div class="stat-val">${state.visitors.length}</div></div>
+            <div class="stat-card"><div class="stat-label">Total Likes</div><div class="stat-val">${state.likes.length}</div></div>
+          </div>
+          <p style="font-size:0.84rem; color:var(--muted); line-height:1.6;">
+            Storage Mode: <strong style="color:var(--text);">${HAS_CLOUD ? 'Supabase Cloud (Website Storage)' : 'Demo Local Mode'}</strong>.
+            Visitor names, devices, likes log, and delete controls are only visible inside Owner Console.
+          </p>`;
+      } else if (state.insightsTab === 'visitors') {
+        box.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span style="font-size:0.8rem; color:var(--muted);">${state.visitors.length} recorded visits</span>
+            ${state.visitors.length ? `<button class="btn btn-danger btn-sm" onclick="clearAllVisitors()">Clear All</button>` : ''}
+          </div>
+          ${state.visitors.length ? state.visitors.map(v => `
+            <div class="list-item">
+              <div class="list-left">
+                <div>
+                  <div class="list-title">${escapeHtml(v.name)}</div>
+                  <div class="list-sub">${escapeHtml(v.device || 'Unknown Device')} • ${escapeHtml(v.visit_date)} • ${escapeHtml(v.visit_time)}</div>
+                </div>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="deleteVisitor('${escapeHtml(v.id)}')">Delete</button>
+            </div>`).join('') : '<div class="empty">No visitors logged yet.</div>'}`;
+      } else {
+        box.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span style="font-size:0.8rem; color:var(--muted);">${state.likes.length} total likes</span>
+            ${state.likes.length ? `<button class="btn btn-danger btn-sm" onclick="clearAllLikes()">Clear All</button>` : ''}
+          </div>
+          ${state.likes.length ? state.likes.map(l => {
+            const item = state.items.find(x => String(x.id) === String(l.item_id));
+            return `
+              <div class="list-item">
+                <div class="list-left">
+                  <div>
+                    <div class="list-title">♥ ${escapeHtml(l.visitor_name)} → ${escapeHtml(item ? item.title : 'Deleted frame')}</div>
+                    <div class="list-sub">${escapeHtml(l.device || 'Unknown Device')} • ${escapeHtml(l.like_date)} • ${escapeHtml(l.like_time)}</div>
+                  </div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="deleteLikeAdmin('${escapeHtml(l.id)}')">Delete</button>
+              </div>`;
+          }).join('') : '<div class="empty">No likes recorded yet.</div>'}`;
+      }
+    }
+
+    // Render Manage Modal
+    function renderManage() {
+      document.querySelectorAll('[data-mtab]').forEach(b => {
+        b.classList.toggle('active', b.dataset.mtab === state.manageTab);
+      });
+      const box = $('manageContent');
+
+      if (state.manageTab === 'upload') {
+        box.innerHTML = `
+          <form id="uploadForm" class="form-grid">
+            <div class="field">
+              <label>Title</label>
+              <input type="text" id="upTitle" placeholder="e.g. Evening Light" required />
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label>Tag</label>
+                <input type="text" id="upTag" placeholder="Minimalism" value="Minimalism" />
+              </div>
+              <div class="field">
+                <label>Type</label>
+                <select id="upType">
+                  <option value="photo">Photo</option>
+                  <option value="video">Video</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Upload File (Cloud Storage)</label>
+              <input type="file" id="upFile" accept="image/*,video/*" />
+            </div>
+            <div class="field">
+              <label>Or Direct Media URL (Optional)</label>
+              <input type="url" id="upUrl" placeholder="https://..." />
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div style="font-size:0.86rem; font-weight:500;">Private (PVT) Post</div>
+                <div style="font-size:0.74rem; color:var(--muted);">Only visible to you when Admin is unlocked.</div>
+              </div>
+              <input type="checkbox" id="upPrivate" style="width:20px; height:20px; accent-color:var(--accent);" />
+            </div>
+            <div class="progress-wrap" id="upProgressWrap">
+              <div class="progress-top">
+                <span id="upProgressPct">0%</span>
+                <span id="upProgressSize">0 MB / 0 MB</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="upProgressBar"></div>
+              </div>
+              <div class="progress-sub" id="upProgressSub">Preparing upload...</div>
+            </div>
+            <button type="submit" class="btn btn-accent" style="padding:12px;">Publish Frame</button>
+          </form>`;
+
+        $('uploadForm').onsubmit = async (e) => {
+          e.preventDefault();
+          const title = $('upTitle').value.trim();
+          const tag = $('upTag').value.trim() || 'Minimalism';
+          const type = $('upType').value;
+          const file = $('upFile').files[0];
+          let url = $('upUrl').value.trim();
+          const is_private = $('upPrivate').checked;
+          let storage_path = null;
+
+          if (!file && !url) {
+            toast('Please choose a file or enter a URL');
+            return;
+          }
+
+          const submitBtn = e.target.querySelector('button[type="submit"]');
+          if (file) {
+            if (HAS_CLOUD) {
+              const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
+              storage_path = `${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;
+              const wrap = $('upProgressWrap');
+              const bar = $('upProgressBar');
+              const pctEl = $('upProgressPct');
+              const sizeEl = $('upProgressSize');
+              const subEl = $('upProgressSub');
+
+              wrap.classList.add('show');
+              bar.style.width = '0%';
+              pctEl.textContent = '0% uploaded';
+              sizeEl.textContent = `0 MB / ${formatBytes(file.size)}`;
+              subEl.textContent = 'Starting upload...';
+              submitBtn.disabled = true;
+
+              try {
+                await uploadFileWithProgress(file, storage_path, (p) => {
+                  bar.style.width = p.pct + '%';
+                  pctEl.textContent = p.pct + '% uploaded';
+                  sizeEl.textContent = `${p.loadedText} / ${p.totalText}`;
+                  subEl.textContent = `Remaining: ${p.remainingText} • Speed: ${p.speedText}`;
+                });
+              } catch (err) {
+                submitBtn.disabled = false;
+                toast('Upload failed: ' + err.message);
+                return;
+              }
+              submitBtn.disabled = false;
+              const { data: pub } = sb.storage.from(CONFIG.BUCKET_NAME).getPublicUrl(storage_path);
+              url = pub.publicUrl;
+            } else {
+              url = URL.createObjectURL(file);
+            }
+          }
+
+          const newItem = {
+            id: 'm-' + Date.now(),
+            title, tag, type, url, storage_path, is_private,
+            created_at: new Date().toISOString()
+          };
+
+          if (HAS_CLOUD) {
+            const { data, error } = await sb.from('media_items').insert([{
+              title, tag, type, url, storage_path, is_private
+            }]).select();
+            if (error) { toast('Save failed'); return; }
+            if (data && data[0]) state.items.unshift(data[0]);
+          } else {
+            state.items.unshift(newItem);
+            saveDemo();
+          }
+
+          renderAll();
+          toast(is_private ? 'Saved as Private (PVT)' : 'Published publicly');
+          state.manageTab = 'library';
+          renderManage();
+        };
+      } else if (state.manageTab === 'library') {
+        box.innerHTML = state.items.length ? state.items.map(it => `
+          <div class="list-item">
+            <div class="list-left">
+              ${it.type === 'video'
+                ? `<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:var(--accent);">VID</div>`
+                : `<img class="thumb" src="${escapeHtml(it.url)}" alt="" />`}
+              <div style="min-width:0;">
+                <div class="list-title">${escapeHtml(it.title)} ${it.is_private ? '<span style="color:var(--accent);font-size:0.7rem;">(PVT)</span>' : ''}</div>
+                <div class="list-sub">${escapeHtml(it.tag)} • ♥ ${getItemLikes(it.id).length}</div>
+              </div>
+            </div>
+            <div class="list-actions">
+              <button class="btn btn-sm" onclick="togglePrivate('${escapeHtml(it.id)}')">${it.is_private ? 'Make Public' : 'Make PVT'}</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteMedia('${escapeHtml(it.id)}')">Delete</button>
+            </div>
+          </div>`).join('') : '<div class="empty">No media uploaded yet.</div>';
+      } else {
+        box.innerHTML = `
+          <p style="font-size:0.84rem; color:var(--muted); line-height:1.6;">
+            1. Create a free project on <strong>Supabase</strong>.<br/>
+            2. Paste your <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> into <code>CONFIG</code> inside this file.<br/>
+            3. Create a public Storage bucket named <code>media</code>.<br/>
+            4. Run the SQL below in Supabase → SQL Editor.
+          </p>
+          <button class="btn btn-sm" style="margin-top:10px;" id="copySqlBtn">Copy SQL</button>
+          <pre class="sql-box">${escapeHtml(SUPABASE_SQL)}</pre>`;
+        $('copySqlBtn').onclick = () => copyText(SUPABASE_SQL, 'SQL copied to clipboard');
+      }
+    }
+
+    // Event Bindings
+    $('btnInsights').onclick = () => requireAdmin('insights');
+    $('btnManage').onclick = () => requireAdmin('manage');
+    $('btnLockFromInsights').onclick = lockAdmin;
+    $('btnLockFromManage').onclick = lockAdmin;
+
+    $('searchInput').oninput = (e) => {
+      state.search = e.target.value;
+      renderGallery();
+    };
+    $('btnLayout').onclick = () => {
+      state.layout = state.layout === 'masonry' ? 'grid' : 'masonry';
+      $('btnLayout').textContent = state.layout === 'masonry' ? 'Grid View' : 'Masonry View';
+      renderGallery();
+    };
+
+    $('visitorForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const name = $('visitorNameInput').value.trim();
+      if (!name) return;
+      state.visitorName = name;
+      localStorage.setItem('sf_visitor_name', name);
+      closeModal('visitorModal');
+      await recordVisitor(name);
+      toast('Welcome, ' + name);
+      renderGallery();
+    };
+
+    $('pinForm').onsubmit = (e) => {
+      e.preventDefault();
+      if ($('pinInput').value === CONFIG.ADMIN_PIN) {
+        state.isAdmin = true;
+        sessionStorage.setItem('sf_admin', '1');
+        closeModal('pinModal');
+        renderAll();
+        openAdminModal(state.pendingAdminTarget);
+        toast('Owner mode unlocked');
+      } else {
+        toast('Wrong PIN');
+      }
+    };
+
+    document.querySelectorAll('[data-itab]').forEach(btn => {
+      btn.onclick = () => { state.insightsTab = btn.dataset.itab; renderInsights(); };
+    });
+    document.querySelectorAll('[data-mtab]').forEach(btn => {
+      btn.onclick = () => { state.manageTab = btn.dataset.mtab; renderManage(); };
+    });
+
+    // Close modals on backdrop click
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', (e) => {
+        if (e.target === bd && bd.id !== 'visitorModal') bd.classList.remove('open');
+      });
+    });
+
+    // Init
+    loadAllData().then(() => {
+      if (!state.visitorName) openModal('visitorModal');
+    });
+  </script>
+</body>
+</html>
